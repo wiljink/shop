@@ -25,7 +25,7 @@ class ProductIndexTest extends TestCase
             ->get(route('products.index'))
             ->assertOk()
             ->assertSee('Kettle')
-            ->assertSee('$24.00')
+            ->assertSee('₱24.00')
             ->assertSee('Only 3 left')
             ->assertSee('Teapot')
             ->assertSee('Out of stock');

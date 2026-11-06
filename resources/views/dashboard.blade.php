@@ -1,5 +1,5 @@
 @php
-    $money = fn (float $amount): string => '$'.number_format($amount, 2);
+    $money = fn (float $amount): string => '₱'.number_format($amount, 2);
 
     $delta = function (float|int $current, float|int $previous): ?array {
         if ($previous == 0) {

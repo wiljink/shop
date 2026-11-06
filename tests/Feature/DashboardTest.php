@@ -51,7 +51,7 @@ class DashboardTest extends TestCase
         $this->actingAs($user)
             ->get(route('dashboard'))
             ->assertOk()
-            ->assertSeeInOrder(['Sales today', '$100.00', 'Orders today', '1', 'Units sold today', '2'])
+            ->assertSeeInOrder(['Sales today', '₱100.00', 'Orders today', '1', 'Units sold today', '2'])
             ->assertSee('Kettle')
             ->assertSee('▲ +100%')
             ->assertDontSee('999.00');
@@ -88,7 +88,7 @@ class DashboardTest extends TestCase
         $this->actingAs(User::factory()->create())
             ->get(route('dashboard'))
             ->assertOk()
-            ->assertSee('$0.00')
+            ->assertSee('₱0.00')
             ->assertSee('No sales in the last 14 days yet.');
     }
 

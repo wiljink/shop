@@ -14,7 +14,7 @@
             <div class="flex flex-wrap items-center justify-between gap-4 border-b border-shop-line py-4">
                 <div>
                     <h3 class="text-lg font-semibold leading-6 text-shop-ink">{{ $line['product']->name }}</h3>
-                    <p class="text-[13px] text-shop-muted">${{ number_format($line['product']->price, 2) }} {{ __('each') }}</p>
+                    <p class="text-[13px] text-shop-muted">₱{{ number_format($line['product']->price, 2) }} {{ __('each') }}</p>
                 </div>
 
                 <div class="flex items-center gap-4">
@@ -40,7 +40,7 @@
                         <button type="submit" class="text-[15px] font-semibold text-shop-danger hover:underline">{{ __('Remove') }}</button>
                     </form>
 
-                    <p class="w-24 text-right text-[15px] font-semibold text-shop-ink">${{ number_format($line['total'], 2) }}</p>
+                    <p class="w-24 text-right text-[15px] font-semibold text-shop-ink">₱{{ number_format($line['total'], 2) }}</p>
                 </div>
             </div>
         @empty
@@ -48,7 +48,7 @@
         @endforelse
 
         @if ($lines->isNotEmpty())
-            <p class="mt-6 text-right text-xl font-semibold text-shop-ink">{{ __('Total') }}: ${{ number_format($total, 2) }}</p>
+            <p class="mt-6 text-right text-xl font-semibold text-shop-ink">{{ __('Total') }}: ₱{{ number_format($total, 2) }}</p>
         @endif
 
         <a href="{{ route('products.index') }}" class="mt-8 inline-block text-[15px] font-semibold text-shop-brand hover:underline">{{ __('Continue shopping') }}</a>
