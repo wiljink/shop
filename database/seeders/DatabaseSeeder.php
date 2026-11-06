@@ -2,7 +2,10 @@
 
 namespace Database\Seeders;
 
+use App\Enums\OrderStatus;
 use App\Models\Category;
+use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -19,9 +22,48 @@ class DatabaseSeeder extends Seeder
             'email' => 'test@example.com',
         ]);
 
-        // 5 categories, each with 10 products (50 products total)
         Category::factory(5)
             ->has(Product::factory(10))
             ->create();
+
+        User::factory(3)->create()->each(function (User $customer): void {
+            Order::factory(fake()->numberBetween(2, 4))
+                ->for($customer)
+                ->state(fn (): array => ['status' => fake()->randomElement(OrderStatus::cases())])
+                ->create()
+                ->each(fn (Order $order) => $this->seedOrderItems($order));
+        });
+    }
+
+    /**
+     * Attach 1–5 distinct products to the order and set its totals to the sum of the line totals.
+     */
+    private function seedOrderItems(Order $order): void
+    {
+        $subtotalInCents = 0;
+
+        Product::inRandomOrder()
+            ->limit(fake()->numberBetween(1, 5))
+            ->get()
+            ->each(function (Product $product) use ($order, &$subtotalInCents): void {
+                $quantity = fake()->numberBetween(1, 3);
+                $lineTotalInCents = (int) round($product->price * 100) * $quantity;
+                $subtotalInCents += $lineTotalInCents;
+
+                OrderItem::factory()
+                    ->for($order)
+                    ->for($product)
+                    ->create([
+                        'product_name' => $product->name,
+                        'unit_price' => $product->price,
+                        'quantity' => $quantity,
+                        'line_total' => $lineTotalInCents / 100,
+                    ]);
+            });
+
+        $order->update([
+            'subtotal' => $subtotalInCents / 100,
+            'total' => $subtotalInCents / 100,
+        ]);
     }
 }
