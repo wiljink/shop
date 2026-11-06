@@ -2,7 +2,12 @@
 
 namespace Tests\Feature;
 
+use App\Enums\OrderStatus;
+use App\Models\Order;
+use App\Models\OrderItem;
+use App\Models\Product;
 use App\Models\User;
+use DateTimeInterface;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -29,5 +34,51 @@ class DashboardTest extends TestCase
             ->get(route('dashboard'));
 
         $response->assertOk();
+    }
+
+    public function test_dashboard_shows_todays_sales_and_compares_products(): void
+    {
+        $kettle = Product::factory()->create(['name' => 'Kettle']);
+
+        $this->saleOf($kettle, 100, now(), 2);
+        $this->saleOf($kettle, 50, now()->subDays(8), 1);
+        $this->saleOf($kettle, 999, now(), 1, cancelled: true);
+
+        // Created last: each new user resets the default team in generated URLs.
+        $user = User::factory()->create();
+        $user->currentTeam;
+
+        $this->actingAs($user)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSeeInOrder(['Sales today', '$100.00', 'Orders today', '1', 'Units sold today', '2'])
+            ->assertSee('Kettle')
+            ->assertSee('▲ +100%')
+            ->assertDontSee('999.00');
+    }
+
+    public function test_dashboard_handles_having_no_sales(): void
+    {
+        $this->actingAs(User::factory()->create())
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('$0.00')
+            ->assertSee('No sales in the last 14 days yet.');
+    }
+
+    private function saleOf(Product $product, float $total, DateTimeInterface $placedAt, int $quantity, bool $cancelled = false): void
+    {
+        $order = Order::factory()
+            ->state(['status' => $cancelled ? OrderStatus::Cancelled : OrderStatus::Paid])
+            ->create(['placed_at' => $placedAt, 'total' => $total, 'subtotal' => $total]);
+
+        OrderItem::factory()->create([
+            'order_id' => $order->id,
+            'product_id' => $product->id,
+            'product_name' => $product->name,
+            'unit_price' => $total / $quantity,
+            'quantity' => $quantity,
+            'line_total' => $total,
+        ]);
     }
 }
