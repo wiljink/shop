@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Sneaker">
+  <rect width="400" height="400" fill="#dcebe4"/>
+  <path d="M70 250c0-30 20-40 40-40l40-70 40 30 60 20c40 10 80 30 80 60v30H70z" fill="#c2410c"/>
+  <rect x="70" y="270" width="260" height="26" rx="13" fill="#1f1a15"/>
+</svg>

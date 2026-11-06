@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Potted plant">
+  <rect width="400" height="400" fill="#dcebe4"/>
+  <path d="M200 240c-60-10-80-70-70-110 50 0 80 40 70 110zM200 240c60-10 80-70 70-110-50 0-80 40-70 110z" fill="#1f5c4a"/>
+  <path d="M140 240h120l-16 100h-88z" fill="#c2410c"/>
+</svg>

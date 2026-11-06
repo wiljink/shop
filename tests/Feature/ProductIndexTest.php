@@ -31,6 +31,19 @@ class ProductIndexTest extends TestCase
             ->assertSee('Out of stock');
     }
 
+    public function test_neighbouring_products_use_different_sample_images(): void
+    {
+        $first = Product::factory()->create();
+        $second = Product::factory()->create();
+
+        $this->assertNotSame($first->sampleImageUrl(), $second->sampleImageUrl());
+
+        $this->actingAs(User::factory()->create())
+            ->get(route('products.index'))
+            ->assertSee($first->sampleImageUrl(), false)
+            ->assertSee($second->sampleImageUrl(), false);
+    }
+
     public function test_empty_state_is_shown_without_products(): void
     {
         $this->actingAs(User::factory()->create())

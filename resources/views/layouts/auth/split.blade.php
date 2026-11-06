@@ -1,38 +1,35 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="dark">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>
         @include('partials.head')
     </head>
-    <body class="min-h-screen bg-white antialiased dark:bg-linear-to-b dark:from-neutral-950 dark:to-neutral-900">
-        <div class="relative grid h-dvh flex-col items-center justify-center px-8 sm:px-0 lg:max-w-none lg:grid-cols-2 lg:px-0">
-            <div class="bg-muted relative hidden h-full flex-col p-10 text-white lg:flex dark:border-e dark:border-neutral-800">
-                <div class="absolute inset-0 bg-neutral-900"></div>
-                <a href="{{ route('home') }}" class="relative z-20 flex items-center text-lg font-medium" wire:navigate>
-                    <span class="flex h-10 w-10 items-center justify-center rounded-md">
-                        <x-app-logo-icon class="me-2 h-7 fill-current text-white" />
-                    </span>
-                    {{ config('app.name', 'Laravel') }}
+    <body class="min-h-screen bg-shop-surface antialiased">
+        <div class="relative grid min-h-dvh items-center justify-center px-6 py-10 lg:max-w-none lg:grid-cols-2 lg:p-0">
+            <div class="relative hidden h-full flex-col justify-between bg-shop-brand p-12 text-shop-brand-ink lg:flex">
+                <a href="{{ route('home') }}" class="text-2xl font-semibold tracking-tight" wire:navigate>
+                    {{ config('app.name', 'Shop') }}
                 </a>
 
-                @php
-                    [$message, $author] = str(Illuminate\Foundation\Inspiring::quotes()->random())->explode('-');
-                @endphp
+                <div class="grid max-w-md grid-cols-3 gap-3" aria-hidden="true">
+                    @foreach (['tshirt', 'sneaker', 'headphones', 'mug', 'watch', 'plant'] as $image)
+                        <img src="{{ asset("images/{$image}.svg") }}" alt="" class="aspect-square rounded-2xl object-cover">
+                    @endforeach
+                </div>
 
-                <div class="relative z-20 mt-auto">
-                    <blockquote class="space-y-2">
-                        <flux:heading size="lg">&ldquo;{{ trim($message) }}&rdquo;</flux:heading>
-                        <footer><flux:heading>{{ trim($author) }}</flux:heading></footer>
-                    </blockquote>
+                <div class="max-w-md space-y-4">
+                    <p class="text-4xl font-semibold leading-tight tracking-tight">{{ __('Everything you need, in one place.') }}</p>
+                    <ul class="space-y-2 text-[15px]">
+                        <li>{{ __('Keep your cart ready for next time') }}</li>
+                        <li>{{ __('Check out faster') }}</li>
+                        <li>{{ __('Follow your orders from start to finish') }}</li>
+                    </ul>
                 </div>
             </div>
-            <div class="w-full lg:p-8">
-                <div class="mx-auto flex w-full flex-col justify-center space-y-6 sm:w-[350px]">
-                    <a href="{{ route('home') }}" class="z-20 flex flex-col items-center gap-2 font-medium lg:hidden" wire:navigate>
-                        <span class="flex h-9 w-9 items-center justify-center rounded-md">
-                            <x-app-logo-icon class="size-9 fill-current text-black dark:text-white" />
-                        </span>
 
-                        <span class="sr-only">{{ config('app.name', 'Laravel') }}</span>
+            <div class="w-full lg:p-8">
+                <div class="mx-auto flex w-full max-w-sm flex-col justify-center space-y-6">
+                    <a href="{{ route('home') }}" class="text-center text-2xl font-semibold tracking-tight text-shop-ink lg:hidden" wire:navigate>
+                        {{ config('app.name', 'Shop') }}
                     </a>
                     {{ $slot }}
                 </div>

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Watch">
+  <rect width="400" height="400" fill="#f1ede6"/>
+  <rect x="165" y="50" width="70" height="300" rx="20" fill="#1f1a15"/>
+  <circle cx="200" cy="200" r="76" fill="#1f5c4a"/>
+  <circle cx="200" cy="200" r="58" fill="#faf8f5"/>
+  <path d="M200 200v-36M200 200l26 14" stroke="#1f1a15" stroke-width="8" stroke-linecap="round"/>
+</svg>

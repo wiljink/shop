@@ -23,9 +23,9 @@
     --color-zinc-900: #171717;
     --color-zinc-950: #0a0a0a;
 
-    --color-accent: var(--color-neutral-800);
-    --color-accent-content: var(--color-neutral-800);
-    --color-accent-foreground: var(--color-white);
+    --color-accent: var(--color-shop-brand);
+    --color-accent-content: var(--color-shop-brand);
+    --color-accent-foreground: var(--color-shop-brand-ink);
 
     --color-shop-surface: #faf8f5;
     --color-shop-raised: #ffffff;
@@ -63,9 +63,9 @@
         --shadow-shop-card: 0 1px 2px rgb(0 0 0 / 0.5);
         --shadow-shop-pop: 0 8px 24px rgb(0 0 0 / 0.6);
 
-        --color-accent: var(--color-white);
-        --color-accent-content: var(--color-white);
-        --color-accent-foreground: var(--color-neutral-800);
+        --color-accent: var(--color-shop-brand);
+        --color-accent-content: var(--color-shop-brand);
+        --color-accent-foreground: var(--color-shop-brand-ink);
     }
 }
 

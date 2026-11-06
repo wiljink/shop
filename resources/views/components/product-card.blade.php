@@ -15,7 +15,12 @@
 @endphp
 
 <article {{ $attributes->class('group flex flex-col overflow-hidden rounded-2xl border border-shop-line bg-shop-raised shadow-shop-card transition hover:shadow-shop-pop') }}>
-    <div class="aspect-square bg-shop-sunken" role="img" aria-label="{{ $product->name }}"></div>
+    <img
+        src="{{ $product->sampleImageUrl() }}"
+        alt="{{ $product->name }}"
+        loading="lazy"
+        class="aspect-square w-full bg-shop-sunken object-cover"
+    >
 
     <div class="flex flex-1 flex-col gap-2 p-4">
         @if ($product->category)

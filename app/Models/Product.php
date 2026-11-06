@@ -15,6 +15,18 @@ class Product extends Model
     use HasFactory;
 
     /**
+     * Sample images, cycled by product id until products have their own uploads.
+     *
+     * @var list<string>
+     */
+    private const SAMPLE_IMAGES = ['tshirt', 'sneaker', 'headphones', 'mug', 'watch', 'plant'];
+
+    public function sampleImageUrl(): string
+    {
+        return asset('images/'.self::SAMPLE_IMAGES[$this->id % count(self::SAMPLE_IMAGES)].'.svg');
+    }
+
+    /**
      * @return BelongsTo<Category, $this>
      */
     public function category(): BelongsTo

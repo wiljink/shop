@@ -5,7 +5,8 @@ use App\Http\Controllers\ProductController;
 use App\Http\Middleware\EnsureTeamMembership;
 use Illuminate\Support\Facades\Route;
 
-Route::view('/', 'welcome')->name('home');
+Route::get('/', fn () => redirect()->route(auth()->check() ? 'products.index' : 'login'))
+    ->name('home');
 
 Route::prefix('{current_team}')
     ->middleware(['auth', 'verified', EnsureTeamMembership::class])
