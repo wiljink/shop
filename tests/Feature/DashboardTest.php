@@ -57,6 +57,17 @@ class DashboardTest extends TestCase
             ->assertDontSee('999.00');
     }
 
+    public function test_sidebar_links_to_products_and_cart(): void
+    {
+        $user = User::factory()->create();
+        $user->currentTeam;
+
+        $this->actingAs($user)
+            ->get(route('dashboard'))
+            ->assertSee(route('products.index'), false)
+            ->assertSee(route('cart.index'), false);
+    }
+
     public function test_dashboard_handles_having_no_sales(): void
     {
         $this->actingAs(User::factory()->create())
