@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ProductController;
 use App\Http\Middleware\EnsureTeamMembership;
 use Illuminate\Support\Facades\Route;
 
@@ -12,3 +13,6 @@ Route::prefix('{current_team}')
     });
 
 require __DIR__.'/settings.php';
+
+Route::get('/products', [ProductController::class, 'index'])
+->name('products.index');
