@@ -26,10 +26,43 @@
     --color-accent: var(--color-neutral-800);
     --color-accent-content: var(--color-neutral-800);
     --color-accent-foreground: var(--color-white);
+
+    --color-shop-surface: #faf8f5;
+    --color-shop-raised: #ffffff;
+    --color-shop-sunken: #f1ede6;
+    --color-shop-line: #e2dcd2;
+    --color-shop-ink: #1f1a15;
+    --color-shop-muted: #5e554b;
+    --color-shop-brand: #1f5c4a;
+    --color-shop-brand-ink: #ffffff;
+    --color-shop-brand-tint: #dcebe4;
+    --color-shop-accent: #c2410c;
+    --color-shop-success: #2f7d4f;
+    --color-shop-warning: #8a5a00;
+    --color-shop-danger: #b42318;
+
+    --shadow-shop-card: 0 1px 2px rgb(31 26 21 / 0.08);
+    --shadow-shop-pop: 0 8px 24px rgb(31 26 21 / 0.14);
 }
 
 @layer theme {
     .dark {
+        --color-shop-surface: #14120f;
+        --color-shop-raised: #1e1b17;
+        --color-shop-sunken: #0e0c0a;
+        --color-shop-line: #3a342c;
+        --color-shop-ink: #f5f1ea;
+        --color-shop-muted: #b5ab9d;
+        --color-shop-brand: #5fc4a1;
+        --color-shop-brand-ink: #0b1f18;
+        --color-shop-brand-tint: #234a3c;
+        --color-shop-accent: #fb923c;
+        --color-shop-success: #6fcf97;
+        --color-shop-warning: #f5b942;
+        --color-shop-danger: #f97066;
+        --shadow-shop-card: 0 1px 2px rgb(0 0 0 / 0.5);
+        --shadow-shop-pop: 0 8px 24px rgb(0 0 0 / 0.6);
+
         --color-accent: var(--color-white);
         --color-accent-content: var(--color-white);
         --color-accent-foreground: var(--color-neutral-800);
