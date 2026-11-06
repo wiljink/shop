@@ -9,6 +9,20 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', fn () => redirect()->route(auth()->check() ? 'products.index' : 'login'))
     ->name('home');
 
+Route::redirect('/shop', '/products');
+
+Route::get('/dashboard', function () {
+    $user = auth()->user();
+
+    if (! $user) {
+        return redirect()->route('login');
+    }
+
+    $team = $user->currentTeam ?? $user->personalTeam();
+
+    return redirect()->route('dashboard', ['current_team' => $team->slug]);
+});
+
 Route::prefix('{current_team}')
     ->middleware(['auth', 'verified', EnsureTeamMembership::class])
     ->group(function () {

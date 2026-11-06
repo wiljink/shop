@@ -57,6 +57,21 @@ class DashboardTest extends TestCase
             ->assertDontSee('999.00');
     }
 
+    public function test_guests_visiting_the_plain_dashboard_url_are_sent_to_the_login_page(): void
+    {
+        $this->get('/dashboard')->assertRedirect(route('login'));
+    }
+
+    public function test_users_visiting_the_plain_dashboard_url_are_sent_to_their_team_dashboard(): void
+    {
+        $user = User::factory()->create();
+        $team = $user->currentTeam;
+
+        $this->actingAs($user)
+            ->get('/dashboard')
+            ->assertRedirect(route('dashboard', ['current_team' => $team->slug]));
+    }
+
     public function test_sidebar_links_to_products_and_cart(): void
     {
         $user = User::factory()->create();
