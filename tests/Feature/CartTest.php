@@ -41,6 +41,16 @@ class CartTest extends TestCase
             ->assertSessionHas('cart-error');
     }
 
+    public function test_out_of_stock_product_cannot_be_added_to_cart(): void
+    {
+        $product = Product::factory()->create(['stock' => 0]);
+
+        $this->actingAs(User::factory()->create())
+            ->post(route('cart.store', $product))
+            ->assertSessionMissing('cart')
+            ->assertSessionHas('cart-error');
+    }
+
     public function test_cart_page_lists_lines_and_total(): void
     {
         $product = Product::factory()->create(['name' => 'Kettle', 'price' => 10, 'stock' => 5]);
@@ -50,7 +60,7 @@ class CartTest extends TestCase
             ->get(route('cart.index'))
             ->assertOk()
             ->assertSee('Kettle')
-            ->assertSee('$20.00');
+            ->assertSee('₱20.00');
     }
 
     public function test_quantity_can_be_updated(): void

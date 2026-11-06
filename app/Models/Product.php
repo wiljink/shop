@@ -26,6 +26,29 @@ class Product extends Model
         return asset('images/'.self::SAMPLE_IMAGES[$this->id % count(self::SAMPLE_IMAGES)].'.svg');
     }
 
+    public function isOutOfStock(): bool
+    {
+        return $this->stock < 1;
+    }
+
+    public function stockLabel(): string
+    {
+        return match (true) {
+            $this->isOutOfStock() => __('Out of stock'),
+            $this->stock <= 5 => __('Only :count left', ['count' => $this->stock]),
+            default => __('In stock'),
+        };
+    }
+
+    public function stockClasses(): string
+    {
+        return match (true) {
+            $this->isOutOfStock() => 'text-shop-danger',
+            $this->stock <= 5 => 'text-shop-warning',
+            default => 'text-shop-success',
+        };
+    }
+
     /**
      * @return BelongsTo<Category, $this>
      */

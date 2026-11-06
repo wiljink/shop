@@ -30,6 +30,10 @@ class CartController extends Controller
 
     public function store(Request $request, Product $product): RedirectResponse
     {
+        if ($product->isOutOfStock()) {
+            return back()->with('cart-error', __(':name is out of stock.', ['name' => $product->name]));
+        }
+
         $cart = $request->session()->get('cart', []);
         $quantity = ($cart[$product->id] ?? 0) + 1;
 

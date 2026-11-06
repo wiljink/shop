@@ -33,6 +33,8 @@ Route::middleware(['auth', 'verified'])
     ->group(function () {
         Route::get('/products', [ProductController::class, 'index'])
             ->name('products.index');
+        Route::get('/products/{product}', [ProductController::class, 'show'])
+            ->name('products.show');
         Route::get('/cart', [CartController::class, 'index'])
             ->name('cart.index');
         Route::post('/cart/{product}', [CartController::class, 'store'])
