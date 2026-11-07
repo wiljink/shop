@@ -12,6 +12,8 @@ class OrdersByStatusChart extends ApexChartWidget
 
     protected static ?string $heading = 'Orders by status';
 
+    protected static ?int $sort = 2;
+
     protected function getOptions(): array
     {
         $counts = Order::query()

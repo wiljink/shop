@@ -13,6 +13,8 @@ class RevenueChart extends ApexChartWidget
 
     protected static ?string $heading = 'Revenue, last 30 days';
 
+    protected static ?int $sort = 1;
+
     protected int|string|array $columnSpan = 'full';
 
     protected function getOptions(): array
