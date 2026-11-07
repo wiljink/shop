@@ -7,6 +7,7 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class CheckoutTest extends TestCase
@@ -57,12 +58,20 @@ class CheckoutTest extends TestCase
         $a = Product::factory()->create(['price' => '100.50', 'stock' => 5]);
         $b = Product::factory()->create(['price' => '19.99', 'stock' => 3]);
 
+        config(['services.paymongo.secret_key' => 'sk_test_fake']);
+        Http::fake([
+            'api.paymongo.com/*' => Http::response([
+                'data' => ['id' => 'cs_123', 'attributes' => ['checkout_url' => 'https://pm.link/cs_123']],
+            ]),
+        ]);
+
         $response = $this->actingAs($user)
             ->withSession(['cart' => [$a->id => 2, $b->id => 1]])
             ->post(route('checkout.store'), ['notes' => 'Leave at the gate']);
 
         $order = Order::firstOrFail();
-        $response->assertRedirect(route('orders.show', $order));
+        $response->assertRedirect('https://pm.link/cs_123');
+        $this->assertSame('cs_123', $order->payment_session_id);
 
         $this->assertSame($user->id, $order->user_id);
         $this->assertSame(OrderStatus::Pending, $order->status);

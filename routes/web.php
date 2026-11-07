@@ -4,6 +4,7 @@ use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\OrderController;
+use App\Http\Controllers\PayMongoWebhookController;
 use App\Http\Controllers\ProductController;
 use App\Http\Middleware\EnsureTeamMembership;
 use Illuminate\Support\Facades\Route;
@@ -31,6 +32,9 @@ Route::prefix('{current_team}')
         Route::get('dashboard', DashboardController::class)->name('dashboard');
     });
 
+Route::post('/webhooks/paymongo', PayMongoWebhookController::class)
+    ->name('webhooks.paymongo');
+
 Route::middleware(['auth', 'verified'])
     ->group(function () {
         Route::get('/products', [ProductController::class, 'index'])
@@ -51,6 +55,8 @@ Route::middleware(['auth', 'verified'])
             ->name('checkout.store');
         Route::get('/orders/{order}', [OrderController::class, 'show'])
             ->name('orders.show');
+        Route::post('/orders/{order}/pay', [OrderController::class, 'pay'])
+            ->name('orders.pay');
     });
 
 require __DIR__.'/settings.php';

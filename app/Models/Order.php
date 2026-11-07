@@ -27,6 +27,8 @@ class Order extends Model
         'subtotal',
         'total',
         'notes',
+        'payment_session_id',
+        'paid_at',
         'placed_at',
     ];
 
@@ -51,6 +53,7 @@ class Order extends Model
             'subtotal' => 'decimal:2',
             'total' => 'decimal:2',
             'placed_at' => 'datetime',
+            'paid_at' => 'datetime',
         ];
     }
 

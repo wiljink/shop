@@ -5,10 +5,12 @@ namespace App\Http\Controllers;
 use App\Enums\OrderStatus;
 use App\Models\Order;
 use App\Models\Product;
+use App\Services\PayMongo;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use RuntimeException;
 
 class CheckoutController extends Controller
 {
@@ -34,7 +36,7 @@ class CheckoutController extends Controller
         ]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, PayMongo $payMongo): RedirectResponse
     {
         $validated = $request->validate([
             'notes' => ['nullable', 'string', 'max:500'],
@@ -96,7 +98,14 @@ class CheckoutController extends Controller
 
         $request->session()->forget('cart');
 
-        return redirect()->route('orders.show', $order)
-            ->with('order-status', __('Thank you! Your order has been placed.'));
+        try {
+            return redirect()->away($payMongo->startPayment($order));
+        } catch (RuntimeException $e) {
+            report($e);
+
+            return redirect()->route('orders.show', $order)
+                ->with('order-status', __('Your order has been placed.'))
+                ->with('order-error', __('We could not start the payment. You can try again below.'));
+        }
     }
 }

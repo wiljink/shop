@@ -2,9 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\OrderStatus;
 use App\Models\Order;
+use App\Services\PayMongo;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use RuntimeException;
 
 class OrderController extends Controller
 {
@@ -15,5 +19,23 @@ class OrderController extends Controller
         return view('orders.show', [
             'order' => $order->load('items'),
         ]);
+    }
+
+    public function pay(Request $request, Order $order, PayMongo $payMongo): RedirectResponse
+    {
+        abort_unless($order->user_id === $request->user()->id, 403);
+
+        if ($order->status !== OrderStatus::Pending) {
+            return redirect()->route('orders.show', $order);
+        }
+
+        try {
+            return redirect()->away($payMongo->startPayment($order));
+        } catch (RuntimeException $e) {
+            report($e);
+
+            return redirect()->route('orders.show', $order)
+                ->with('order-error', __('We could not start the payment. Please try again.'));
+        }
     }
 }
