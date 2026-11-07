@@ -1,7 +1,9 @@
 <?php
 
 use App\Http\Controllers\CartController;
+use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProductController;
 use App\Http\Middleware\EnsureTeamMembership;
 use Illuminate\Support\Facades\Route;
@@ -43,6 +45,12 @@ Route::middleware(['auth', 'verified'])
             ->name('cart.update');
         Route::delete('/cart/{product}', [CartController::class, 'destroy'])
             ->name('cart.destroy');
+        Route::get('/checkout', [CheckoutController::class, 'show'])
+            ->name('checkout.show');
+        Route::post('/checkout', [CheckoutController::class, 'store'])
+            ->name('checkout.store');
+        Route::get('/orders/{order}', [OrderController::class, 'show'])
+            ->name('orders.show');
     });
 
 require __DIR__.'/settings.php';

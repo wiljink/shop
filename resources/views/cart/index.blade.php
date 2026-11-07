@@ -6,6 +6,10 @@
             <p role="status" class="mb-6 rounded-[10px] bg-shop-brand-tint px-4 py-3 text-[15px] text-shop-ink">{{ session('cart-status') }}</p>
         @endif
 
+        @if (session('cart-error'))
+            <p role="alert" class="mb-6 rounded-[10px] border border-shop-danger px-4 py-3 text-[15px] text-shop-danger">{{ session('cart-error') }}</p>
+        @endif
+
         @error('quantity')
             <p role="alert" class="mb-6 rounded-[10px] border border-shop-danger px-4 py-3 text-[15px] text-shop-danger">{{ $message }}</p>
         @enderror
@@ -49,6 +53,12 @@
 
         @if ($lines->isNotEmpty())
             <p class="mt-6 text-right text-xl font-semibold text-shop-ink">{{ __('Total') }}: ₱{{ number_format($total, 2) }}</p>
+
+            <div class="mt-4 text-right">
+                <a href="{{ route('checkout.show') }}" class="inline-block rounded-[10px] bg-shop-brand px-6 py-3 text-[15px] font-semibold text-white hover:opacity-90">
+                    {{ __('Proceed to checkout') }}
+                </a>
+            </div>
         @endif
 
         <a href="{{ route('products.index') }}" class="mt-8 inline-block text-[15px] font-semibold text-shop-brand hover:underline">{{ __('Continue shopping') }}</a>
