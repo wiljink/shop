@@ -36,7 +36,7 @@ class Product extends Model
         return match (true) {
             $this->isOutOfStock() => __('Out of stock'),
             $this->stock <= 5 => __('Only :count left', ['count' => $this->stock]),
-            default => __('In stock'),
+            default => __(':count in stock', ['count' => number_format($this->stock)]),
         };
     }
 

@@ -20,6 +20,7 @@ class ProductIndexTest extends TestCase
     {
         Product::factory()->create(['name' => 'Kettle', 'price' => 24, 'stock' => 3]);
         Product::factory()->create(['name' => 'Teapot', 'price' => 12.5, 'stock' => 0]);
+        Product::factory()->create(['name' => 'Mug', 'price' => 5, 'stock' => 1200]);
 
         $this->actingAs(User::factory()->create())
             ->get(route('products.index'))
@@ -28,7 +29,8 @@ class ProductIndexTest extends TestCase
             ->assertSee('₱24.00')
             ->assertSee('Only 3 left')
             ->assertSee('Teapot')
-            ->assertSee('Out of stock');
+            ->assertSee('Out of stock')
+            ->assertSee('1,200 in stock');
     }
 
     public function test_neighbouring_products_use_different_sample_images(): void

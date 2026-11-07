@@ -42,7 +42,7 @@ class ProductShowTest extends TestCase
             ->assertSee('Kettle')
             ->assertSee('Boils water quickly.')
             ->assertSee('₱24.00')
-            ->assertSee('In stock');
+            ->assertSee('10 in stock');
 
         $this->assertDoesNotMatchRegularExpression('/<button[^>]*\sdisabled[\s>]/', $response->getContent());
     }
