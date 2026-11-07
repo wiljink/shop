@@ -21,6 +21,11 @@ class ProductsForm
                     ->searchable()
                     ->preload()
                     ->required(),
+                Select::make('supplier_id')
+                    ->label('Supplier')
+                    ->relationship('supplier', 'name')
+                    ->searchable()
+                    ->preload(),
                 TextInput::make('name')
                     ->required()
                     ->maxLength(255),

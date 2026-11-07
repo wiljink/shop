@@ -85,6 +85,10 @@ class ProductsTable
                     ->relationship('category', 'name')
                     ->searchable()
                     ->preload(),
+                SelectFilter::make('supplier')
+                    ->relationship('supplier', 'name')
+                    ->searchable()
+                    ->preload(),
                 SelectFilter::make('stock_status')
                     ->label('Stock')
                     ->options([

@@ -3,9 +3,11 @@
 namespace Database\Seeders;
 
 use App\Enums\OrderStatus;
+use App\Models\Coupon;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
+use App\Models\Supplier;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 
@@ -22,6 +24,8 @@ class DatabaseSeeder extends Seeder
         ]);
 
         $this->call(CatalogSeeder::class);
+        $this->call(CouponSeeder::class);
+        Coupon::factory(20)->create();
 
         User::factory(3)->create()->each(function (User $customer): void {
             Order::factory(fake()->numberBetween(2, 4))
@@ -30,6 +34,10 @@ class DatabaseSeeder extends Seeder
                 ->create()
                 ->each(fn (Order $order) => $this->seedOrderItems($order));
         });
+
+        $this->call(SupplierSeeder::class);
+        Supplier::factory(10)->create();
+        $this->call(ShipmentSeeder::class);
     }
 
     /**

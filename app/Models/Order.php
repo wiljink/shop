@@ -96,6 +96,14 @@ class Order extends Model
     }
 
     /**
+     * @return HasMany<Shipment, $this>
+     */
+    public function shipments(): HasMany
+    {
+        return $this->hasMany(Shipment::class);
+    }
+
+    /**
      * @return BelongsToMany<Product, $this>
      */
     public function products(): BelongsToMany

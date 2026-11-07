@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['category_id', 'name', 'description', 'image', 'price', 'stock'])]
+#[Fillable(['category_id', 'supplier_id', 'name', 'description', 'image', 'price', 'stock'])]
 class Product extends Model
 {
     use HasFactory;
@@ -57,6 +57,14 @@ class Product extends Model
             $this->stock <= 5 => 'text-shop-warning',
             default => 'text-shop-success',
         };
+    }
+
+    /**
+     * @return BelongsTo<Supplier, $this>
+     */
+    public function supplier(): BelongsTo
+    {
+        return $this->belongsTo(Supplier::class);
     }
 
     /**
