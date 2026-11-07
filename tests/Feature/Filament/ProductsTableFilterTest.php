@@ -52,6 +52,16 @@ class ProductsTableFilterTest extends TestCase
             ->assertCanNotSeeTableRecords([$recent]);
     }
 
+    public function test_updated_at_is_blank_when_it_matches_the_created_date(): void
+    {
+        $untouched = Product::factory()->create(['created_at' => '2026-03-10 08:00:00', 'updated_at' => '2026-03-10 17:00:00']);
+        $edited = Product::factory()->create(['created_at' => '2026-03-10', 'updated_at' => '2026-03-15']);
+
+        Livewire::test(ListProducts::class)
+            ->assertTableColumnStateSet('updated_at', null, $untouched)
+            ->assertTableColumnStateNotSet('updated_at', null, $edited);
+    }
+
     public function test_it_filters_products_by_stock_status(): void
     {
         $inStock = Product::factory()->create(['stock' => 50]);

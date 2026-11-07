@@ -3,7 +3,7 @@
 <article {{ $attributes->class('group flex flex-col overflow-hidden rounded-2xl border border-shop-line bg-shop-raised shadow-shop-card transition hover:shadow-shop-pop') }}>
     <a href="{{ route('products.show', $product) }}" aria-label="{{ $product->name }}" tabindex="-1">
         <img
-            src="{{ $product->sampleImageUrl() }}"
+            src="{{ $product->imageUrl() }}"
             alt="{{ $product->name }}"
             loading="lazy"
             class="aspect-square w-full bg-shop-sunken object-cover"

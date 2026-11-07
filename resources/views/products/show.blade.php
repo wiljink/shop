@@ -19,7 +19,7 @@
 
         <div class="grid gap-8 md:grid-cols-2">
             <img
-                src="{{ $product->sampleImageUrl() }}"
+                src="{{ $product->imageUrl() }}"
                 alt="{{ $product->name }}"
                 class="aspect-square w-full rounded-2xl border border-shop-line bg-shop-sunken object-cover"
             >

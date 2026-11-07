@@ -2,70 +2,84 @@
 
 namespace App\Filament\Resources\Products\Tables;
 
+use App\Filament\Filters\DateRangeFilter;
 use App\Models\Product;
 use Filament\Actions\Action;
-use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
-use Filament\Forms\Components\DatePicker;
 use Filament\Notifications\Notification;
+use Filament\Support\Enums\FontWeight;
+use Filament\Support\Enums\TextSize;
+use Filament\Tables\Columns\ImageColumn;
+use Filament\Tables\Columns\Layout\Split;
+use Filament\Tables\Columns\Layout\Stack;
 use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Support\Carbon;
 
 class ProductsTable
 {
-    protected static function dateRangeFilter(string $column, string $label): Filter
-    {
-        return Filter::make($column)
-            ->schema([
-                DatePicker::make($column.'_from')->label($label.' from'),
-                DatePicker::make($column.'_until')->label($label.' until'),
-            ])
-            ->query(fn (Builder $query, array $data): Builder => $query
-                ->when($data[$column.'_from'] ?? null, fn (Builder $query, string $date): Builder => $query->whereDate($column, '>=', $date))
-                ->when($data[$column.'_until'] ?? null, fn (Builder $query, string $date): Builder => $query->whereDate($column, '<=', $date)))
-            ->indicateUsing(function (array $data) use ($column, $label): array {
-                $indicators = [];
-
-                if ($data[$column.'_from'] ?? null) {
-                    $indicators[] = $label.' from '.Carbon::parse($data[$column.'_from'])->toFormattedDateString();
-                }
-
-                if ($data[$column.'_until'] ?? null) {
-                    $indicators[] = $label.' until '.Carbon::parse($data[$column.'_until'])->toFormattedDateString();
-                }
-
-                return $indicators;
-            });
-    }
-
     public static function configure(Table $table): Table
     {
         return $table
             ->columns([
-                TextColumn::make('name')
-                    ->searchable()
-                    ->sortable(),
-                TextColumn::make('price')
-                    ->formatStateUsing(fn ($state): string => '₱'.number_format($state, 2))
-                    ->sortable(),
-                TextColumn::make('stock')
-                    ->sortable(),
-                TextColumn::make('created_at')
-                    ->dateTime()
-                    ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('updated_at')
-                    ->dateTime()
-                    ->toggleable(isToggledHiddenByDefault: true),
+                Stack::make([
+                    ImageColumn::make('image')
+                        ->state(fn (Product $record): string => $record->imageUrl())
+                        ->imageHeight('9rem')
+                        ->extraImgAttributes(['class' => 'w-full rounded-lg object-contain']),
+                    TextColumn::make('name')
+                        ->weight(FontWeight::Bold)
+                        ->searchable()
+                        ->sortable(),
+                    TextColumn::make('category.name')
+                        ->badge()
+                        ->color('gray')
+                        ->searchable(),
+                    Split::make([
+                        TextColumn::make('price')
+                            ->formatStateUsing(fn ($state): string => '₱'.number_format($state, 2))
+                            ->weight(FontWeight::SemiBold)
+                            ->sortable(),
+                        TextColumn::make('stock')
+                            ->badge()
+                            ->formatStateUsing(fn (Product $record): string => $record->stockLabel())
+                            ->color(fn (Product $record): string => match (true) {
+                                $record->isOutOfStock() => 'danger',
+                                $record->stock <= 5 => 'warning',
+                                default => 'success',
+                            })
+                            ->alignEnd()
+                            ->sortable(),
+                    ]),
+                    TextColumn::make('created_at')
+                        ->dateTime()
+                        ->prefix('Created: ')
+                        ->color('gray')
+                        ->size(TextSize::ExtraSmall)
+                        ->sortable(),
+                    TextColumn::make('updated_at')
+                        ->dateTime()
+                        ->prefix('Updated: ')
+                        ->state(fn (Product $record) => $record->updated_at?->isSameDay($record->created_at) ? null : $record->updated_at)
+                        ->placeholder('-')
+                        ->color('gray')
+                        ->size(TextSize::ExtraSmall)
+                        ->sortable(),
+                ])->space(2),
             ])
+            ->contentGrid([
+                'md' => 2,
+                'xl' => 3,
+                '2xl' => 4,
+            ])
+            ->paginated([12, 24, 48, 'all'])
+            ->defaultPaginationPageOption(12)
             ->filters([
                 SelectFilter::make('category')
                     ->relationship('category', 'name')
@@ -84,21 +98,19 @@ class ProductsTable
                         'out_of_stock' => $query->where('stock', '<=', 0),
                         default => $query,
                     }),
-                self::dateRangeFilter('created_at', 'Created'),
-                self::dateRangeFilter('updated_at', 'Updated'),
+                DateRangeFilter::make('created_at', 'Created'),
+                DateRangeFilter::make('updated_at', 'Updated'),
             ])
             ->actionsColumnLabel('Actions')
             ->recordActions([
-                ActionGroup::make([
-                    ViewAction::make(),
-                    EditAction::make(),
-                    DeleteAction::make()
-                        ->before(function (DeleteAction $action, Product $record): void {
-                            if ($record->orderItems()->exists()) {
-                                self::notifyProductsHaveOrders($action);
-                            }
-                        }),
-                ]),
+                ViewAction::make(),
+                EditAction::make(),
+                DeleteAction::make()
+                    ->before(function (DeleteAction $action, Product $record): void {
+                        if ($record->orderItems()->exists()) {
+                            self::notifyProductsHaveOrders($action);
+                        }
+                    }),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([

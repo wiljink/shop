@@ -2,6 +2,8 @@
 
 namespace App\Filament\Resources\Products\Schemas;
 
+use App\Models\Product;
+use Filament\Infolists\Components\ImageEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Schema;
 
@@ -11,6 +13,10 @@ class ProductsInfolist
     {
         return $schema
             ->components([
+                ImageEntry::make('image')
+                    ->state(fn (Product $record): string => $record->imageUrl())
+                    ->imageHeight('14rem')
+                    ->columnSpanFull(),
                 TextEntry::make('category.name')
                     ->label('Category'),
                 TextEntry::make('name'),

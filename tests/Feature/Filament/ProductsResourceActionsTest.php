@@ -34,7 +34,8 @@ class ProductsResourceActionsTest extends TestCase
 
         Livewire::test(ViewProducts::class, ['record' => $product->getKey()])
             ->assertSuccessful()
-            ->assertSee($product->name);
+            ->assertSee($product->name)
+            ->assertSeeHtml($product->imageUrl());
     }
 
     public function test_edit_page_loads_and_saves_changes(): void

@@ -55,6 +55,31 @@ class Order extends Model
     }
 
     /**
+     * Generate an order number that is not used yet.
+     */
+    public static function generateNumber(): string
+    {
+        do {
+            $number = 'ORD-'.str_pad((string) random_int(0, 99999999), 8, '0', STR_PAD_LEFT);
+        } while (static::where('number', $number)->exists());
+
+        return $number;
+    }
+
+    /**
+     * Set the subtotal and total from the order's items.
+     */
+    public function recalculateTotals(): void
+    {
+        $subtotal = $this->items()->sum('line_total');
+
+        $this->update([
+            'subtotal' => $subtotal,
+            'total' => $subtotal,
+        ]);
+    }
+
+    /**
      * @return BelongsTo<User, $this>
      */
     public function user(): BelongsTo

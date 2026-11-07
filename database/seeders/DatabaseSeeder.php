@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Enums\OrderStatus;
-use App\Models\Category;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
@@ -22,9 +21,7 @@ class DatabaseSeeder extends Seeder
             'email' => 'test@example.com',
         ]);
 
-        Category::factory(5)
-            ->has(Product::factory(10))
-            ->create();
+        $this->call(CatalogSeeder::class);
 
         User::factory(3)->create()->each(function (User $customer): void {
             Order::factory(fake()->numberBetween(2, 4))

@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['category_id', 'name', 'description', 'price', 'stock'])]
+#[Fillable(['category_id', 'name', 'description', 'image', 'price', 'stock'])]
 class Product extends Model
 {
     use HasFactory;
@@ -20,6 +20,16 @@ class Product extends Model
      * @var list<string>
      */
     private const SAMPLE_IMAGES = ['tshirt', 'sneaker', 'headphones', 'mug', 'watch', 'plant'];
+
+    /**
+     * The product's uploaded image, or a placeholder when it has none.
+     */
+    public function imageUrl(): string
+    {
+        return $this->image
+            ? asset('storage/'.$this->image)
+            : $this->sampleImageUrl();
+    }
 
     public function sampleImageUrl(): string
     {
