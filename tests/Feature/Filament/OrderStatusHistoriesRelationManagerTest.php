@@ -54,7 +54,18 @@ it('shows the Created and System placeholders and the actor name', function () {
         ->assertCanSeeTableRecords([$initial, $changed])
         ->assertSee('Created')
         ->assertSee('System')
+        ->assertTableColumnStateSet('from_status', null, record: $initial)
+        ->assertTableColumnStateSet('changedBy.name', null, record: $initial)
+        ->assertTableColumnStateSet('changedBy.name', 'Alice Admin', record: $changed)
         ->assertSee('Alice Admin');
+});
+
+it('shows no placeholders when every row has a source status and an actor', function () {
+    $order = Order::factory()->create();
+    $order->statusHistories()->delete();
+    OrderStatusHistory::factory()->for($order)->create();
+
+    historyManager($order)->assertDontSee('Created')->assertDontSee('System');
 });
 
 it('is read-only with no create, edit or delete actions', function () {

@@ -115,6 +115,7 @@ class PayMongoPaymentTest extends TestCase
         $rows = $order->statusHistories()->where('to_status', OrderStatus::Paid->value)->get();
 
         $this->assertCount(1, $rows);
+        $this->assertSame(2, $order->statusHistories()->count());
         $this->assertSame(OrderStatus::Pending, $rows->first()->from_status);
         $this->assertNull($rows->first()->changed_by);
     }
@@ -129,6 +130,7 @@ class PayMongoPaymentTest extends TestCase
         $this->webhook($this->paidEvent('cs_79'))->assertOk();
 
         $this->assertSame($count, $order->statusHistories()->count());
+        $this->assertSame(1, $order->statusHistories()->where('to_status', OrderStatus::Paid->value)->count());
         $this->assertSame(OrderStatus::Paid, $order->fresh()->status);
     }
 
