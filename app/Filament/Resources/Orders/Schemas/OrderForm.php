@@ -3,10 +3,12 @@
 namespace App\Filament\Resources\Orders\Schemas;
 
 use App\Enums\OrderStatus;
+use App\Models\Order;
 use App\Models\Product;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
+use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 
@@ -25,8 +27,14 @@ class OrderForm
                 Select::make('status')
                     ->options(OrderStatus::class)
                     ->default(OrderStatus::Pending)
-                    ->required()
+                    ->disabled()
+                    ->dehydrated(false)
                     ->native(false),
+                TextEntry::make('status_badge')
+                    ->label('Status')
+                    ->state(fn (?Order $record): ?OrderStatus => $record?->status)
+                    ->badge()
+                    ->hiddenOn('create'),
                 Repeater::make('items')
                     ->relationship('items')
                     ->columns(3)

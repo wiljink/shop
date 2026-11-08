@@ -30,6 +30,9 @@ class UsersTable
                 TextColumn::make('email')
                     ->label('Email address')
                     ->searchable(),
+                TextColumn::make('roles.name')
+                    ->label('Roles')
+                    ->badge(),
                 IconColumn::make('email_verified_at')
                     ->label('Verified')
                     ->boolean(),

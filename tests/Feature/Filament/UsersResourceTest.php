@@ -14,6 +14,7 @@ use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Livewire\Livewire;
+use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 class UsersResourceTest extends TestCase
@@ -27,7 +28,7 @@ class UsersResourceTest extends TestCase
         parent::setUp();
 
         Filament::setCurrentPanel('admin');
-        $this->admin = User::factory()->create();
+        $this->admin = User::factory()->superAdmin()->create();
         $this->actingAs($this->admin);
     }
 
@@ -50,6 +51,34 @@ class UsersResourceTest extends TestCase
 
         $this->assertNotSame('secret-pass-123', $user->password);
         $this->assertTrue(Hash::check('secret-pass-123', $user->password));
+    }
+
+    public function test_can_assign_roles_when_creating_and_editing_a_user(): void
+    {
+        $staff = Role::findOrCreate('staff', 'web');
+        $manager = Role::findOrCreate('manager', 'web');
+
+        Livewire::test(CreateUser::class)
+            ->fillForm([
+                'name' => 'Role User',
+                'email' => 'role.user@example.com',
+                'password' => 'secret-pass-123',
+                'roles' => [$staff->id],
+            ])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $user = User::where('email', 'role.user@example.com')->firstOrFail();
+        $this->assertTrue($user->hasRole('staff'));
+
+        Livewire::test(EditUser::class, ['record' => $user->getRouteKey()])
+            ->fillForm(['roles' => [$manager->id]])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $user->refresh();
+        $this->assertTrue($user->hasRole('manager'));
+        $this->assertFalse($user->hasRole('staff'));
     }
 
     public function test_create_validates_input(): void

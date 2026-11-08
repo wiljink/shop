@@ -26,6 +26,9 @@
                     <flux:sidebar.item icon="shopping-cart" :href="route('cart.index')" :current="request()->routeIs('cart.index')" :badge="array_sum(session('cart', [])) ?: null" wire:navigate>
                         {{ __('Cart') }}
                     </flux:sidebar.item>
+                    <flux:sidebar.item icon="credit-card" :href="route('checkout.show')" :current="request()->routeIs('checkout.*')" wire:navigate>
+                        {{ __('Checkout') }}
+                    </flux:sidebar.item>
                 </flux:sidebar.group>
             </flux:sidebar.nav>
 

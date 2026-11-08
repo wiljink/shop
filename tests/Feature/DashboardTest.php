@@ -72,7 +72,7 @@ class DashboardTest extends TestCase
             ->assertRedirect(route('dashboard', ['current_team' => $team->slug]));
     }
 
-    public function test_sidebar_links_to_products_and_cart(): void
+    public function test_sidebar_links_to_products_cart_and_checkout(): void
     {
         $user = User::factory()->create();
         $user->currentTeam;
@@ -80,7 +80,8 @@ class DashboardTest extends TestCase
         $this->actingAs($user)
             ->get(route('dashboard'))
             ->assertSee(route('products.index'), false)
-            ->assertSee(route('cart.index'), false);
+            ->assertSee(route('cart.index'), false)
+            ->assertSee(route('checkout.show'), false);
     }
 
     public function test_dashboard_handles_having_no_sales(): void

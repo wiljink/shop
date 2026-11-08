@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use InvalidArgumentException;
 
 class Order extends Model
 {
@@ -80,6 +81,22 @@ class Order extends Model
             'subtotal' => $subtotal,
             'total' => $subtotal,
         ]);
+    }
+
+    /**
+     * Move the order to a new status, refusing transitions the status rules do not allow.
+     *
+     * @throws InvalidArgumentException
+     */
+    public function moveTo(OrderStatus $status): void
+    {
+        if (! $this->status->canMoveTo($status)) {
+            throw new InvalidArgumentException(
+                "An order cannot move from {$this->status->value} to {$status->value}."
+            );
+        }
+
+        $this->update(['status' => $status]);
     }
 
     /**

@@ -57,7 +57,6 @@ class OrdersResourceTest extends TestCase
         Livewire::test(CreateOrder::class)
             ->fillForm([
                 'user_id' => $customer->id,
-                'status' => OrderStatus::Paid->value,
                 'items' => [
                     ['product_id' => $first->id, 'quantity' => 2, 'unit_price' => 100],
                     ['product_id' => $second->id, 'quantity' => 1, 'unit_price' => 250.5],
@@ -69,7 +68,7 @@ class OrdersResourceTest extends TestCase
         $order = Order::with('items')->firstOrFail();
 
         $this->assertSame($customer->id, $order->user_id);
-        $this->assertSame(OrderStatus::Paid, $order->status);
+        $this->assertSame(OrderStatus::Pending, $order->status);
         $this->assertMatchesRegularExpression('/^ORD-\d{8}$/', $order->number);
         $this->assertNotNull($order->placed_at);
         $this->assertSame('450.50', $order->total);
@@ -91,7 +90,6 @@ class OrdersResourceTest extends TestCase
 
         Livewire::test(EditOrder::class, ['record' => $order->getKey()])
             ->fillForm([
-                'status' => OrderStatus::Shipped->value,
                 'items' => [
                     "record-{$item->id}" => ['product_id' => $product->id, 'quantity' => 3, 'unit_price' => 100],
                 ],
@@ -101,7 +99,7 @@ class OrdersResourceTest extends TestCase
 
         $order->refresh();
 
-        $this->assertSame(OrderStatus::Shipped, $order->status);
+        $this->assertSame(OrderStatus::Pending, $order->status);
         $this->assertSame('300.00', $order->total);
         $this->assertSame('300.00', $item->refresh()->line_total);
     }
@@ -135,5 +133,46 @@ class OrdersResourceTest extends TestCase
             ->assertHasFormErrors();
 
         $this->assertSame(0, Order::count());
+    }
+
+    public function test_status_actions_show_only_for_allowed_moves(): void
+    {
+        $order = Order::factory()->create();
+
+        Livewire::test(ListOrders::class)
+            ->assertTableActionVisible('markAsPaid', $order)
+            ->assertTableActionVisible('cancel', $order)
+            ->assertTableActionHidden('ship', $order)
+            ->assertTableActionHidden('markAsDelivered', $order);
+    }
+
+    public function test_mark_as_paid_action_moves_the_order(): void
+    {
+        $order = Order::factory()->create();
+
+        Livewire::test(ListOrders::class)
+            ->callTableAction('markAsPaid', $order);
+
+        $this->assertSame(OrderStatus::Paid, $order->fresh()->status);
+    }
+
+    public function test_edit_page_status_actions_follow_the_rules(): void
+    {
+        $order = Order::factory()->paid()->create();
+
+        Livewire::test(EditOrder::class, ['record' => $order->getKey()])
+            ->assertActionHidden('markAsPaid')
+            ->assertActionVisible('ship')
+            ->callAction('ship');
+
+        $this->assertSame(OrderStatus::Shipped, $order->fresh()->status);
+    }
+
+    public function test_status_is_not_editable_in_the_form(): void
+    {
+        $order = Order::factory()->create();
+
+        Livewire::test(EditOrder::class, ['record' => $order->getKey()])
+            ->assertFormFieldIsDisabled('status');
     }
 }

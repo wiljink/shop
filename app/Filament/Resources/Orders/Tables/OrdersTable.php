@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Orders\Tables;
 
 use App\Enums\OrderStatus;
+use App\Filament\Resources\Orders\Actions\OrderStatusActions;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
@@ -41,6 +42,7 @@ class OrdersTable
                     ->options(OrderStatus::class),
             ])
             ->recordActions([
+                ...OrderStatusActions::make(),
                 EditAction::make(),
                 DeleteAction::make(),
             ])
