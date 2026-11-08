@@ -6,6 +6,7 @@ use App\Models\Order;
 use App\Models\OrderStatusHistory;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 
 // RefreshDatabase is the only thing that builds the schema on the in-memory SQLite connection.
@@ -20,7 +21,7 @@ it('records a history row for moveTo with from, to and the acting user', functio
     // The factory-created order already has its initial row.
     expect($order->statusHistories()->count())->toBe(2);
 
-    $row = $order->statusHistories()->first();
+    $row = $order->statusHistories()->where('to_status', OrderStatus::Paid->value)->sole();
 
     expect($row->from_status)->toBe(OrderStatus::Pending)
         ->and($row->to_status)->toBe(OrderStatus::Paid)
@@ -70,9 +71,11 @@ it('keeps the row with a null actor when the acting user is deleted', function (
 
     expect($admin->statusChanges()->count())->toBe(1);
 
+    expect(DB::selectOne('PRAGMA foreign_keys')->foreign_keys)->toBe(1);
+
     $admin->delete();
 
-    $row = $order->statusHistories()->first();
+    $row = $order->statusHistories()->where('to_status', OrderStatus::Paid->value)->first();
 
     expect($row)->not->toBeNull()
         ->and($row->to_status)->toBe(OrderStatus::Paid)
