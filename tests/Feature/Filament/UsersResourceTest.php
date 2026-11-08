@@ -53,6 +53,16 @@ class UsersResourceTest extends TestCase
         $this->assertTrue(Hash::check('secret-pass-123', $user->password));
     }
 
+    public function test_users_created_by_an_admin_are_employees(): void
+    {
+        Livewire::test(CreateUser::class)
+            ->fillForm(['name' => 'Staff Member', 'email' => 'staff@example.com', 'password' => 'secret-pass-123'])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $this->assertTrue(User::where('email', 'staff@example.com')->firstOrFail()->is_employee);
+    }
+
     public function test_can_assign_roles_when_creating_and_editing_a_user(): void
     {
         $staff = Role::findOrCreate('staff', 'web');
@@ -168,14 +178,15 @@ class UsersResourceTest extends TestCase
         $this->assertModelExists($this->admin);
     }
 
-    public function test_a_user_with_orders_cannot_be_deleted(): void
+    public function test_deleting_a_user_with_orders_deletes_their_orders(): void
     {
         $buyer = User::factory()->create();
-        Order::factory()->for($buyer)->create();
+        $order = Order::factory()->for($buyer)->create();
 
         Livewire::test(ListUsers::class)
             ->callAction(TestAction::make(DeleteAction::class)->table($buyer));
 
-        $this->assertModelExists($buyer);
+        $this->assertModelMissing($buyer);
+        $this->assertModelMissing($order);
     }
 }

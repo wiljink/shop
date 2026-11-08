@@ -10,6 +10,8 @@ use Filament\Auth\MultiFactor\Email\Contracts\HasEmailAuthentication;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -67,6 +69,7 @@ class User extends Authenticatable implements HasAppAuthentication, HasAppAuthen
             'app_authentication_secret' => 'encrypted',
             'app_authentication_recovery_codes' => 'encrypted:array',
             'has_email_authentication' => 'boolean',
+            'is_employee' => 'boolean',
         ];
     }
 
@@ -112,6 +115,17 @@ class User extends Authenticatable implements HasAppAuthentication, HasAppAuthen
     {
         $this->has_email_authentication = $condition;
         $this->save();
+    }
+
+    /**
+     * Customers register themselves; employees are created by an admin and never hold orders.
+     *
+     * @param  Builder<User>  $query
+     */
+    #[Scope]
+    protected function customers(Builder $query): void
+    {
+        $query->where('is_employee', false);
     }
 
     /**

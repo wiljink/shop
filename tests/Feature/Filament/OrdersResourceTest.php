@@ -48,6 +48,22 @@ class OrdersResourceTest extends TestCase
             ->assertCanNotSeeTableRecords([$pending]);
     }
 
+    public function test_employees_are_not_offered_as_order_customers(): void
+    {
+        $employee = User::factory()->employee()->create();
+        $product = Product::factory()->create();
+
+        Livewire::test(CreateOrder::class)
+            ->fillForm([
+                'user_id' => $employee->id,
+                'items' => [['product_id' => $product->id, 'quantity' => 1, 'unit_price' => 10]],
+            ])
+            ->call('create')
+            ->assertHasFormErrors(['user_id']);
+
+        $this->assertSame(0, Order::count());
+    }
+
     public function test_it_creates_an_order_with_items_and_totals(): void
     {
         $customer = User::factory()->create();

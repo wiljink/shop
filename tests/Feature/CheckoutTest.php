@@ -52,6 +52,19 @@ class CheckoutTest extends TestCase
             ->assertSee('Place order');
     }
 
+    public function test_employees_cannot_place_orders(): void
+    {
+        $product = Product::factory()->create(['stock' => 5]);
+
+        $this->actingAs(User::factory()->employee()->create())
+            ->withSession(['cart' => [$product->id => 1]])
+            ->post(route('checkout.store'))
+            ->assertRedirect(route('cart.index'))
+            ->assertSessionHas('cart-error');
+
+        $this->assertSame(0, Order::count());
+    }
+
     public function test_placing_an_order_creates_it_decrements_stock_and_clears_the_cart(): void
     {
         $user = User::factory()->create();

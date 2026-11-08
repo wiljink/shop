@@ -11,6 +11,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
+use Illuminate\Database\Eloquent\Builder;
 
 class OrderForm
 {
@@ -20,7 +21,7 @@ class OrderForm
             ->components([
                 Select::make('user_id')
                     ->label('Customer')
-                    ->relationship('user', 'name')
+                    ->relationship('user', 'name', fn (Builder $query): Builder => $query->customers())
                     ->searchable()
                     ->preload()
                     ->required(),

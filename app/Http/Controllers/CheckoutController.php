@@ -38,6 +38,11 @@ class CheckoutController extends Controller
 
     public function store(Request $request, PayMongo $payMongo): RedirectResponse
     {
+        if ($request->user()->is_employee) {
+            return redirect()->route('cart.index')
+                ->with('cart-error', __('Employee accounts cannot place orders.'));
+        }
+
         $validated = $request->validate([
             'notes' => ['nullable', 'string', 'max:500'],
         ]);

@@ -36,10 +36,6 @@ class UsersTable
                 IconColumn::make('email_verified_at')
                     ->label('Verified')
                     ->boolean(),
-                TextColumn::make('orders_count')
-                    ->label('Orders')
-                    ->counts('orders')
-                    ->sortable(),
                 TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable()
@@ -104,10 +100,6 @@ class UsersTable
     {
         if ($users->contains('id', auth()->id())) {
             return 'You cannot delete your own account.';
-        }
-
-        if ($users->toQuery()->whereHas('orders')->exists()) {
-            return 'Users who have placed orders cannot be deleted.';
         }
 
         return null;
