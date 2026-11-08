@@ -13,6 +13,11 @@ class StatusHistoriesRelationManager extends RelationManager
 
     protected static ?string $title = 'Status history';
 
+    public function isReadOnly(): bool
+    {
+        return true;
+    }
+
     public function table(Table $table): Table
     {
         return $table
