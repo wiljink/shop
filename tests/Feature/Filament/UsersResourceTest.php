@@ -15,6 +15,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Role;
+use STS\FilamentImpersonate\Facades\Impersonation;
 use Tests\TestCase;
 
 class UsersResourceTest extends TestCase
@@ -188,5 +189,35 @@ class UsersResourceTest extends TestCase
 
         $this->assertModelMissing($buyer);
         $this->assertModelMissing($order);
+    }
+
+    public function test_super_admin_can_impersonate_a_customer_and_leave(): void
+    {
+        $customer = User::factory()->create();
+
+        Livewire::test(ListUsers::class)
+            ->callAction(TestAction::make('impersonate')->table($customer))
+            ->assertRedirect(route('products.index'));
+
+        $this->assertAuthenticatedAs($customer);
+        $this->assertTrue(Impersonation::isImpersonating());
+
+        Impersonation::leave();
+
+        $this->assertAuthenticatedAs($this->admin);
+    }
+
+    public function test_super_admins_cannot_be_impersonated(): void
+    {
+        $otherAdmin = User::factory()->superAdmin()->create();
+
+        Livewire::test(ListUsers::class)
+            ->assertActionHidden(TestAction::make('impersonate')->table($otherAdmin));
+    }
+
+    public function test_non_super_admins_cannot_impersonate(): void
+    {
+        $this->assertFalse(User::factory()->create()->canImpersonate());
+        $this->assertTrue($this->admin->canImpersonate());
     }
 }

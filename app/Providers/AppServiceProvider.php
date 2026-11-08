@@ -28,6 +28,9 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
 
+        // Livewire caps temporary uploads at 12 MB by default; product media allows 500 MB.
+        config(['livewire.temporary_file_upload.rules' => ['required', 'file', 'max:512000']]);
+
         // Spatie's Role lives outside App\Models, so its policy is not auto-discovered.
         Gate::policy(Role::class, RolePolicy::class);
     }

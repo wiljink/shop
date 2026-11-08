@@ -8,11 +8,15 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Spatie\Image\Enums\Fit;
+use Spatie\MediaLibrary\HasMedia;
+use Spatie\MediaLibrary\InteractsWithMedia;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 #[Fillable(['category_id', 'supplier_id', 'name', 'description', 'image', 'price', 'stock'])]
-class Product extends Model
+class Product extends Model implements HasMedia
 {
-    use HasFactory;
+    use HasFactory, InteractsWithMedia;
 
     /**
      * Sample images, cycled by product id until products have their own uploads.
@@ -26,9 +30,29 @@ class Product extends Model
      */
     public function imageUrl(): string
     {
+        $media = $this->getMedia('products')
+            ->first(fn (Media $media): bool => str_starts_with((string) $media->mime_type, 'image/'));
+
+        if ($media) {
+            return $media->hasGeneratedConversion('thumb') ? $media->getUrl('thumb') : $media->getUrl();
+        }
+
         return $this->image
             ? asset('storage/'.$this->image)
             : $this->sampleImageUrl();
+    }
+
+    public function registerMediaCollections(): void
+    {
+        $this->addMediaCollection('products')->useDisk('public');
+    }
+
+    public function registerMediaConversions(?Media $media = null): void
+    {
+        $this->addMediaConversion('thumb')
+            ->fit(Fit::Contain, 300, 300, backgroundColor: '#ffffff')
+            ->background('#ffffff')
+            ->performOnCollections('products');
     }
 
     public function sampleImageUrl(): string

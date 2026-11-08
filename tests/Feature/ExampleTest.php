@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Product;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -10,9 +11,23 @@ class ExampleTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_guests_visiting_the_home_page_are_sent_to_the_login_page(): void
+    public function test_guests_visiting_the_home_page_see_the_landing_page(): void
     {
-        $this->get(route('home'))->assertRedirect(route('login'));
+        $inStock = Product::factory()->create(['name' => 'Landing Lamp', 'stock' => 5]);
+        $soldOut = Product::factory()->create(['name' => 'Sold Out Sofa', 'stock' => 0]);
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('Start shopping')
+            ->assertSee($inStock->name)
+            ->assertDontSee($soldOut->name);
+    }
+
+    public function test_the_landing_page_renders_without_products(): void
+    {
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('New products are on the way');
     }
 
     public function test_shop_url_leads_guests_to_login_and_users_to_products(): void

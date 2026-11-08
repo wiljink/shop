@@ -3,14 +3,14 @@
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\LandingController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PayMongoWebhookController;
 use App\Http\Controllers\ProductController;
 use App\Http\Middleware\EnsureTeamMembership;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn () => redirect()->route(auth()->check() ? 'products.index' : 'login'))
-    ->name('home');
+Route::get('/', LandingController::class)->name('home');
 
 Route::redirect('/shop', '/products');
 

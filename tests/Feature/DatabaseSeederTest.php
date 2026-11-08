@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\OrderStatus;
 use App\Models\Category;
 use App\Models\Order;
 use App\Models\Product;
@@ -39,6 +40,25 @@ class DatabaseSeederTest extends TestCase
         foreach (Order::withCount('items')->get() as $order) {
             $this->assertGreaterThanOrEqual(1, $order->items_count);
             $this->assertLessThanOrEqual(5, $order->items_count);
+        }
+    }
+
+    public function test_each_seeded_order_has_a_valid_status_trail_ending_at_its_status(): void
+    {
+        $this->seed();
+
+        foreach (Order::with('statusHistories')->get() as $order) {
+            $rows = $order->statusHistories->sortBy('id')->values();
+
+            $this->assertNull($rows->first()->from_status);
+            $this->assertSame(OrderStatus::Pending, $rows->first()->to_status);
+            $this->assertSame($order->status, $rows->last()->to_status);
+
+            foreach ($rows->slice(1) as $i => $row) {
+                $this->assertTrue($row->from_status->canMoveTo($row->to_status));
+                $this->assertSame($rows[$i - 1]->to_status, $row->from_status);
+                $this->assertTrue($row->created_at->gte($rows[$i - 1]->created_at));
+            }
         }
     }
 

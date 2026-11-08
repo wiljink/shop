@@ -18,7 +18,7 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        User::factory()->create([
+        $admin = User::factory()->create([
             'name' => 'Test User',
             'email' => 'test@example.com',
         ]);
@@ -27,9 +27,10 @@ class DatabaseSeeder extends Seeder
         $this->call(CouponSeeder::class);
         Coupon::factory(20)->create();
 
-        User::factory(3)->create()->each(function (User $customer): void {
+        User::factory(3)->create()->each(function (User $customer) use ($admin): void {
             Order::factory(fake()->numberBetween(2, 4))
                 ->for($customer)
+                ->withHistory($admin)
                 ->state(fn (): array => ['status' => fake()->randomElement(OrderStatus::cases())])
                 ->create()
                 ->each(fn (Order $order) => $this->seedOrderItems($order));

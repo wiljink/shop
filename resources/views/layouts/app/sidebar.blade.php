@@ -113,5 +113,7 @@
         @endpersist
 
         @fluxScripts
+
+        <x-impersonate::banner />
     </body>
 </html>

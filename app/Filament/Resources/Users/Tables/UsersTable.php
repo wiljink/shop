@@ -17,6 +17,7 @@ use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use STS\FilamentImpersonate\Actions\Impersonate;
 
 class UsersTable
 {
@@ -72,6 +73,8 @@ class UsersTable
             ->recordActions([
                 ViewAction::make(),
                 EditAction::make(),
+                Impersonate::make()
+                    ->redirectTo(route('products.index')),
                 DeleteAction::make()
                     ->before(function (DeleteAction $action, User $record): void {
                         if ($reason = self::undeletableReason(new Collection([$record]))) {

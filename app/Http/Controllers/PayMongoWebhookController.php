@@ -7,6 +7,8 @@ use App\Models\Order;
 use App\Services\PayMongo;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Log;
+use InvalidArgumentException;
 
 class PayMongoWebhookController extends Controller
 {
@@ -24,10 +26,26 @@ class PayMongoWebhookController extends Controller
 
         $order = $sessionId ? Order::where('payment_session_id', $sessionId)->first() : null;
 
-        if ($order && $order->status === OrderStatus::Pending) {
-            $order->update([
-                'status' => OrderStatus::Paid,
-                'paid_at' => now(),
+        if (! $order) {
+            Log::warning('PayMongo paid webhook matched no order.', ['session_id' => $sessionId]);
+
+            return response('OK', 200);
+        }
+
+        if ($order->status === OrderStatus::Pending) {
+            try {
+                $order->moveTo(OrderStatus::Paid, attributes: ['paid_at' => now()]);
+            } catch (InvalidArgumentException) {
+                // Another request changed the order first; the status check below decides what to report.
+            }
+
+            $order->refresh();
+        }
+
+        if ($order->status === OrderStatus::Cancelled) {
+            Log::warning('PayMongo reported a payment for a cancelled order.', [
+                'order' => $order->number,
+                'session_id' => $sessionId,
             ]);
         }
 

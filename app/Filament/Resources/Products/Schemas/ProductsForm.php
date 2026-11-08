@@ -2,12 +2,11 @@
 
 namespace App\Filament\Resources\Products\Schemas;
 
-use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Schema;
-use Illuminate\Support\Facades\Storage;
 
 class ProductsForm
 {
@@ -31,16 +30,22 @@ class ProductsForm
                     ->maxLength(255),
                 Textarea::make('description')
                     ->columnSpanFull(),
-                FileUpload::make('image')
-                    ->image()
+                SpatieMediaLibraryFileUpload::make('media')
+                    ->label('Images')
+                    ->collection('products')
                     ->disk('public')
-                    ->directory('products')
-                    ->maxSize(2048)
-                    ->deleteUploadedFileUsing(function (string $file): void {
-                        if (! str_starts_with($file, 'products/placeholders/')) {
-                            Storage::disk('public')->delete($file);
-                        }
-                    })
+                    ->multiple()
+                    ->reorderable()
+                    ->maxFiles(5)
+                    ->maxSize(512000) // 500 MB, in kilobytes
+                    ->acceptedFileTypes([
+                        'image/jpeg',
+                        'image/png',
+                        'application/pdf',
+                        'application/msword',
+                        'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                    ])
+                    ->helperText('Up to 5 files (jpg, png, pdf, doc, docx), 500 MB each. The first image is the product photo.')
                     ->columnSpanFull(),
                 TextInput::make('price')
                     ->required()

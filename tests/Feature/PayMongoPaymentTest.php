@@ -10,6 +10,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
@@ -103,6 +104,52 @@ class PayMongoPaymentTest extends TestCase
         $order->refresh();
         $this->assertSame(OrderStatus::Paid, $order->status);
         $this->assertNotNull($order->paid_at);
+    }
+
+    public function test_a_paid_webhook_records_a_system_status_history_row(): void
+    {
+        $order = Order::factory()->create(['status' => OrderStatus::Pending, 'payment_session_id' => 'cs_78']);
+
+        $this->webhook($this->paidEvent('cs_78'))->assertOk();
+
+        $rows = $order->statusHistories()->where('to_status', OrderStatus::Paid->value)->get();
+
+        $this->assertCount(1, $rows);
+        $this->assertSame(OrderStatus::Pending, $rows->first()->from_status);
+        $this->assertNull($rows->first()->changed_by);
+    }
+
+    public function test_a_duplicate_paid_webhook_writes_no_second_history_row(): void
+    {
+        $order = Order::factory()->create(['status' => OrderStatus::Pending, 'payment_session_id' => 'cs_79']);
+
+        $this->webhook($this->paidEvent('cs_79'))->assertOk();
+        $count = $order->statusHistories()->count();
+
+        $this->webhook($this->paidEvent('cs_79'))->assertOk();
+
+        $this->assertSame($count, $order->statusHistories()->count());
+        $this->assertSame(OrderStatus::Paid, $order->fresh()->status);
+    }
+
+    public function test_a_paid_webhook_for_a_cancelled_order_is_logged_and_leaves_it_cancelled(): void
+    {
+        Log::spy();
+        $order = Order::factory()->create(['status' => OrderStatus::Cancelled, 'payment_session_id' => 'cs_90']);
+
+        $this->webhook($this->paidEvent('cs_90'))->assertOk();
+
+        $this->assertSame(OrderStatus::Cancelled, $order->fresh()->status);
+        Log::shouldHaveReceived('warning')->once();
+    }
+
+    public function test_a_paid_webhook_for_an_unknown_session_is_logged(): void
+    {
+        Log::spy();
+
+        $this->webhook($this->paidEvent('cs_nope'))->assertOk();
+
+        Log::shouldHaveReceived('warning')->once();
     }
 
     public function test_the_webhook_is_idempotent_and_does_not_touch_other_statuses(): void

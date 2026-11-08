@@ -129,11 +129,37 @@ class User extends Authenticatable implements HasAppAuthentication, HasAppAuthen
     }
 
     /**
+     * Only super admins may impersonate other users.
+     */
+    public function canImpersonate(): bool
+    {
+        return $this->hasRole(config('filament-shield.super_admin.name'));
+    }
+
+    /**
+     * Super admins cannot be impersonated, which prevents privilege escalation.
+     */
+    public function canBeImpersonated(): bool
+    {
+        return ! $this->hasRole(config('filament-shield.super_admin.name'));
+    }
+
+    /**
      * @return HasMany<Order, $this>
      */
     public function orders(): HasMany
     {
         return $this->hasMany(Order::class);
+    }
+
+    /**
+     * Order status changes this user made.
+     *
+     * @return HasMany<OrderStatusHistory, $this>
+     */
+    public function statusChanges(): HasMany
+    {
+        return $this->hasMany(OrderStatusHistory::class, 'changed_by');
     }
 
     /**

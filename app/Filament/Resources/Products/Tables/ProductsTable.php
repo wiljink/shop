@@ -13,9 +13,9 @@ use Filament\Actions\ViewAction;
 use Filament\Notifications\Notification;
 use Filament\Support\Enums\FontWeight;
 use Filament\Support\Enums\TextSize;
-use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\Layout\Split;
 use Filament\Tables\Columns\Layout\Stack;
+use Filament\Tables\Columns\SpatieMediaLibraryImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -29,8 +29,12 @@ class ProductsTable
         return $table
             ->columns([
                 Stack::make([
-                    ImageColumn::make('image')
-                        ->state(fn (Product $record): string => $record->imageUrl())
+                    SpatieMediaLibraryImageColumn::make('media')
+                        ->label('Image')
+                        ->collection('products')
+                        ->conversion('thumb')
+                        ->limit(1)
+                        ->defaultImageUrl(fn (Product $record): string => $record->sampleImageUrl())
                         ->imageHeight('9rem')
                         ->extraImgAttributes(['class' => 'w-full rounded-lg object-contain']),
                     TextColumn::make('name')
