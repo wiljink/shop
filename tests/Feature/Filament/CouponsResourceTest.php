@@ -24,7 +24,7 @@ class CouponsResourceTest extends TestCase
         parent::setUp();
 
         Filament::setCurrentPanel('admin');
-        $this->actingAs(User::factory()->create());
+        $this->actingAs(User::factory()->superAdmin()->create());
     }
 
     public function test_list_shows_coupons_with_peso_amount(): void

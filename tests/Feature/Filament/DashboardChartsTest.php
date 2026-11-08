@@ -21,7 +21,7 @@ class DashboardChartsTest extends TestCase
         parent::setUp();
 
         Filament::setCurrentPanel('admin');
-        $this->actingAs(User::factory()->create());
+        $this->actingAs(User::factory()->superAdmin()->create());
     }
 
     public function test_orders_by_status_chart_counts_each_status(): void

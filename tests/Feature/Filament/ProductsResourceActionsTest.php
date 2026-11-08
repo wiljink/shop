@@ -25,7 +25,7 @@ class ProductsResourceActionsTest extends TestCase
         parent::setUp();
 
         Filament::setCurrentPanel('admin');
-        $this->actingAs(User::factory()->create());
+        $this->actingAs(User::factory()->superAdmin()->create());
     }
 
     public function test_view_page_shows_the_product(): void

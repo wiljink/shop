@@ -20,7 +20,7 @@ class CouponStatsTest extends TestCase
         parent::setUp();
 
         Filament::setCurrentPanel('admin');
-        $this->actingAs(User::factory()->create());
+        $this->actingAs(User::factory()->superAdmin()->create());
     }
 
     public function test_active_scope_excludes_inactive_and_expired_coupons(): void
