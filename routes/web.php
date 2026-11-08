@@ -55,6 +55,8 @@ Route::middleware(['auth', 'verified'])
             ->name('checkout.store');
         Route::get('/orders/{order}', [OrderController::class, 'show'])
             ->name('orders.show');
+        Route::get('/orders/{order}/confirmation', [OrderController::class, 'confirmation'])
+            ->name('orders.confirmation');
         Route::post('/orders/{order}/pay', [OrderController::class, 'pay'])
             ->name('orders.pay');
     });

@@ -43,7 +43,7 @@ class PayMongo
                         'send_email_receipt' => false,
                         'show_description' => true,
                         'show_line_items' => true,
-                        'success_url' => route('orders.show', $order),
+                        'success_url' => route('orders.confirmation', $order),
                         'cancel_url' => route('orders.show', $order),
                         'metadata' => ['order_id' => (string) $order->id],
                     ],

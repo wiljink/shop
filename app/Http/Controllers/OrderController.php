@@ -21,6 +21,23 @@ class OrderController extends Controller
         ]);
     }
 
+    public function confirmation(Request $request, Order $order): View|RedirectResponse
+    {
+        abort_unless($order->user_id === $request->user()->id, 403);
+
+        if ($order->status === OrderStatus::Cancelled) {
+            return redirect()->route('orders.show', $order);
+        }
+
+        $user = $request->user();
+        $team = $user->currentTeam ?? $user->personalTeam();
+
+        return view('orders.confirmation', [
+            'order' => $order->load('items'),
+            'dashboardUrl' => route('dashboard', ['current_team' => $team->slug]),
+        ]);
+    }
+
     public function pay(Request $request, Order $order, PayMongo $payMongo): RedirectResponse
     {
         abort_unless($order->user_id === $request->user()->id, 403);
