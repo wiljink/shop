@@ -14,6 +14,9 @@ class OrdersByStatusChart extends ApexChartWidget
 
     protected static ?int $sort = 2;
 
+    /**
+     * @return array<string, mixed>
+     */
     protected function getOptions(): array
     {
         $counts = Order::query()

@@ -10,10 +10,27 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
+/**
+ * @property int $id
+ * @property int $user_id
+ * @property int|null $coupon_id
+ * @property string $number
+ * @property OrderStatus $status
+ * @property numeric-string $subtotal
+ * @property numeric-string $discount
+ * @property numeric-string $total
+ * @property string|null $notes
+ * @property string|null $payment_session_id
+ * @property Carbon|null $paid_at
+ * @property Carbon|null $placed_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ */
 class Order extends Model
 {
     /** @use HasFactory<OrderFactory> */
@@ -26,9 +43,11 @@ class Order extends Model
      */
     protected $fillable = [
         'user_id',
+        'coupon_id',
         'number',
         'status',
         'subtotal',
+        'discount',
         'total',
         'notes',
         'payment_session_id',
@@ -42,7 +61,7 @@ class Order extends Model
      * @var array<string, mixed>
      */
     protected $attributes = [
-        'status' => 'pending',
+        'status' => OrderStatus::Pending,
     ];
 
     /**
@@ -55,6 +74,7 @@ class Order extends Model
         return [
             'status' => OrderStatus::class,
             'subtotal' => 'decimal:2',
+            'discount' => 'decimal:2',
             'total' => 'decimal:2',
             'placed_at' => 'datetime',
             'paid_at' => 'datetime',
@@ -88,16 +108,56 @@ class Order extends Model
     }
 
     /**
-     * Set the subtotal and total from the order's items.
+     * Set the subtotal, discount and total from the order's items.
+     *
+     * The discount never exceeds the subtotal, so the total is never negative.
      */
     public function recalculateTotals(): void
     {
-        $subtotal = $this->items()->sum('line_total');
+        $subtotalCentavos = (int) round($this->items()->sum('line_total') * 100);
+        $discountCentavos = min((int) round((float) $this->discount * 100), $subtotalCentavos);
 
         $this->update([
-            'subtotal' => $subtotal,
-            'total' => $subtotal,
+            'subtotal' => number_format($subtotalCentavos / 100, 2, '.', ''),
+            'discount' => number_format($discountCentavos / 100, 2, '.', ''),
+            'total' => number_format(($subtotalCentavos - $discountCentavos) / 100, 2, '.', ''),
         ]);
+    }
+
+    /**
+     * Apply a coupon to this pending order, replacing any coupon already applied.
+     *
+     * @throws InvalidArgumentException
+     */
+    public function applyCoupon(Coupon $coupon): void
+    {
+        if ($this->status !== OrderStatus::Pending) {
+            throw new InvalidArgumentException('Coupons can only be applied to pending orders.');
+        }
+
+        if (! Coupon::active()->whereKey($coupon->getKey())->exists()) {
+            throw new InvalidArgumentException("Coupon {$coupon->code} is not active.");
+        }
+
+        $this->coupon_id = $coupon->getKey();
+        $this->discount = (string) $coupon->discount_amount;
+        $this->recalculateTotals();
+    }
+
+    /**
+     * Remove the applied coupon from this pending order.
+     *
+     * @throws InvalidArgumentException
+     */
+    public function removeCoupon(): void
+    {
+        if ($this->status !== OrderStatus::Pending) {
+            throw new InvalidArgumentException('Coupons can only be removed from pending orders.');
+        }
+
+        $this->coupon_id = null;
+        $this->discount = '0.00';
+        $this->recalculateTotals();
     }
 
     /**
@@ -154,6 +214,14 @@ class Order extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * @return BelongsTo<Coupon, $this>
+     */
+    public function coupon(): BelongsTo
+    {
+        return $this->belongsTo(Coupon::class);
     }
 
     /**

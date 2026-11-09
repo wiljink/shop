@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 
 class CatalogSeeder extends Seeder
@@ -104,7 +105,7 @@ class CatalogSeeder extends Seeder
         $path = "products/placeholders/{$icon}.svg";
 
         if (! Storage::disk('public')->exists($path)) {
-            Storage::disk('public')->put($path, file_get_contents(public_path("images/{$icon}.svg")));
+            Storage::disk('public')->put($path, File::get(public_path("images/{$icon}.svg")));
         }
 
         return $path;

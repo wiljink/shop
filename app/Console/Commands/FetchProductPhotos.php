@@ -106,7 +106,7 @@ class FetchProductPhotos extends Command
         }
 
         if (! $this->option('dry-run') && $credits) {
-            Storage::disk('public')->put('products/photos/credits.json', json_encode($credits, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+            Storage::disk('public')->put('products/photos/credits.json', json_encode($credits, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
         }
 
         return self::SUCCESS;

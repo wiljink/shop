@@ -7,7 +7,7 @@ use Illuminate\Contracts\View\View;
 
 class ProductController extends Controller
 {
-    public function index()
+    public function index(): View
     {
         $products = Product::with('category')->latest()->get();
 

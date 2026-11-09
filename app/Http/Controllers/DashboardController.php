@@ -88,7 +88,7 @@ class DashboardController extends Controller
         }
 
         return collect($rows)
-            ->map(fn (array $row): array => $row + [
+            ->map(fn (array $row): array => [...$row,
                 'change' => $row['previous'] > 0 ? ($row['current'] - $row['previous']) / $row['previous'] * 100 : null,
             ])
             ->sortByDesc('current')

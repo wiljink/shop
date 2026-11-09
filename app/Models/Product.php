@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Database\Factories\ProductFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -16,6 +17,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
 #[Fillable(['category_id', 'supplier_id', 'name', 'description', 'image', 'price', 'stock'])]
 class Product extends Model implements HasMedia
 {
+    /** @use HasFactory<ProductFactory> */
     use HasFactory, InteractsWithMedia;
 
     /**
@@ -50,9 +52,9 @@ class Product extends Model implements HasMedia
     public function registerMediaConversions(?Media $media = null): void
     {
         $this->addMediaConversion('thumb')
+            ->performOnCollections('products')
             ->fit(Fit::Contain, 300, 300, backgroundColor: '#ffffff')
-            ->background('#ffffff')
-            ->performOnCollections('products');
+            ->background('#ffffff');
     }
 
     public function sampleImageUrl(): string

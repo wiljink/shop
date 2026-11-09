@@ -17,6 +17,9 @@ class RevenueChart extends ApexChartWidget
 
     protected int|string|array $columnSpan = 'full';
 
+    /**
+     * @return array<string, mixed>
+     */
     protected function getOptions(): array
     {
         $start = now()->subDays(29)->startOfDay();
